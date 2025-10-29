@@ -3,40 +3,34 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace veeb_TARpv23.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
+    [Route("api/[controller]")] 
+    [ApiController] 
     public class PrimitiividController : ControllerBase
     {
-
-        // GET: primitiivid/hello-world
         [HttpGet("hello-world")]
         public string HelloWorld()
         {
             return "Hello world at " + DateTime.Now;
         }
 
-        // GET: primitiivid/hello-variable/mari
         [HttpGet("hello-variable/{nimi}")]
         public string HelloVariable(string nimi)
         {
             return "Hello " + nimi;
         }
 
-        // GET: primitiivid/add/5/6
         [HttpGet("add/{nr1}/{nr2}")]
         public int AddNumbers(int nr1, int nr2)
         {
             return nr1 + nr2;
         }
 
-        // GET: primitiivid/multiply/5/6
         [HttpGet("multiply/{nr1}/{nr2}")]
         public int Multiply(int nr1, int nr2)
         {
             return nr1 * nr2;
         }
 
-        // GET: primitiivid/do-logs/5
         [HttpGet("do-logs/{arv}")]
         public void DoLogs(int arv)
         {
@@ -44,6 +38,34 @@ namespace veeb_TARpv23.Controllers
             {
                 Console.WriteLine("See on logi nr " + i);
             }
+        }
+
+        // Ülesanne 1
+        [HttpGet("random-number/{nr1}/{nr2}")]
+        public int RandomNumber(int nr1, int nr2)
+        {
+            if (nr1 > nr2)
+            {
+                int temp = nr1;
+                nr1 = nr2;
+                nr2 = temp;
+            }
+            Random random = new Random();
+            return random.Next(nr1, nr2);
+        }
+
+        // Ülesanne 2
+        [HttpGet("age/{birthdayYears}")]
+        public string GetAge(int birthdayYears)
+        {
+            DateTime currentdate = DateTime.Now;
+            int age = currentdate.Year - birthdayYears;
+            DateTime birthdayThisYear = new DateTime(currentdate.Year, 1, 1);
+            if (currentdate < birthdayThisYear)
+            {
+                age--;
+            }
+            return $"Oled {age} aastat vana";
         }
     }
 }

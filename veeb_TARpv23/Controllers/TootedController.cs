@@ -1,12 +1,11 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using veeb_TARpv23.Models;
 
 namespace veeb_TARpv23.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class TootedController
+    [Route("api/[controller]")] 
+    [ApiController] 
+    public class TootedController : ControllerBase
     {
         private static List<Toode> _tooted = new List<Toode>{
         new Toode(1,"Koola", 1.5, true),
@@ -27,8 +26,8 @@ namespace veeb_TARpv23.Controllers
         [HttpGet("kustuta/{index}")]
         public List<Toode> Delete(int index)
         {
-            _tooted.RemoveAt(index);
-            return _tooted;
+            _tooted.RemoveAt(index); 
+            return _tooted; 
         }
 
         [HttpGet("kustuta2/{index}")]
@@ -41,40 +40,80 @@ namespace veeb_TARpv23.Controllers
         [HttpGet("lisa/{id}/{nimi}/{hind}/{aktiivne}")]
         public List<Toode> Add(int id, string nimi, double hind, bool aktiivne)
         {
-            Toode toode = new Toode(id, nimi, hind, aktiivne);
-            _tooted.Add(toode);
+            Toode toode = new Toode(id, nimi, hind, aktiivne);  
+            _tooted.Add(toode); 
             return _tooted;
         }
 
-        [HttpGet("lisa")] // GET /tooted/lisa?id=1&nimi=Koola&hind=1.5&aktiivne=true
+        [HttpGet("lisa")] 
         public List<Toode> Add2([FromQuery] int id, [FromQuery] string nimi, [FromQuery] double hind, [FromQuery] bool aktiivne)
         {
-            Toode toode = new Toode(id, nimi, hind, aktiivne);
-            _tooted.Add(toode);
+            Toode toode = new Toode(id, nimi, hind, aktiivne);  
+            _tooted.Add(toode); 
             return _tooted;
         }
 
-        [HttpGet("hind-dollaritesse/{kurss}")] // GET /tooted/hind-dollaritesse/1.5
+        [HttpGet("hind-dollaritesse/{kurss}")] 
         public List<Toode> Dollaritesse(double kurss)
         {
-            for (int i = 0; i < _tooted.Count; i++)
+            for (int i = 0; i < _tooted.Count; i++) 
             {
-                _tooted[i].Price = _tooted[i].Price * kurss;
+                _tooted[i].Price = _tooted[i].Price * kurss; 
             }
-            return _tooted;
+            return _tooted; 
         }
 
-        // või foreachina:
-
-        [HttpGet("hind-dollaritesse2/{kurss}")] // GET /tooted/hind-dollaritesse2/1.5
+        [HttpGet("hind-dollaritesse2/{kurss}")] 
         public List<Toode> Dollaritesse2(double kurss)
         {
-            foreach (var t in _tooted)
+            foreach (var t in _tooted) 
             {
                 t.Price = t.Price * kurss;
             }
 
             return _tooted;
+        }
+
+        // Ülesanne 1
+        [HttpGet("kustuta-koik")]
+        public string KustutaKoik()
+        {
+            _tooted.Clear();
+            return "Kõik tooted on kustutatud";
+        }
+
+        // Ülesanne 2
+        [HttpGet("aktiivsuse-muutuma")]
+        public List<Toode> MuutusAktiivne()
+        {
+            foreach (var t in _tooted)
+            {
+                t.IsActive = false;
+            }
+            return _tooted;
+        }
+
+        // Ülesanne 3
+        [HttpGet("uks/{index}")]
+        public ActionResult<Toode> GetByIndex(int index)
+        {
+            if (index < 0 || index >= _tooted.Count)
+            {
+                return NotFound("Toodet ei ole sellise indeksiga  ");
+            }
+            return _tooted[index];
+        }
+
+        // Ülesanne 4
+        [HttpGet("korge-hind")]
+        public ActionResult<Toode> GetKoigesuurem()
+        {
+            if (_tooted.Count == 0)
+            {
+                return NotFound("Ei ole toodet ");
+            }
+            var korgehind = _tooted.OrderByDescending(t => t.Price).FirstOrDefault();
+            return korgehind!;
         }
     }
 }
